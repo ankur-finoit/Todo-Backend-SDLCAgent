@@ -13,18 +13,13 @@ from src.modules.auth.schemas import (
     UserRegisterRequest,
     UserResponse,
 )
-from src.modules.auth.service import confirm_email, register_user
-from src.modules.auth.service_auth import login_user, refresh_access_token
-from src.modules.auth.service_errors import AuthServiceError
-
-__all__ = [
-    "router",
-    "register_user_endpoint",
-    "confirm_email_endpoint",
-    "login_endpoint",
-    "refresh_endpoint",
-    "_error_body",
-]
+from src.modules.auth.service import (
+    AuthServiceError,
+    confirm_email,
+    login_user,
+    refresh_access_token,
+    register_user,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
