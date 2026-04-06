@@ -1,0 +1,5 @@
+# Platform internals (auto-added)
+.context/
+CLAUDE.md
+.pytest_report.json
+__pycache__/
