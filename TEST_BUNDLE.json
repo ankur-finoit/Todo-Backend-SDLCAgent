@@ -1,39 +1,37 @@
 {
-  "story_id": "STORY-001",
+  "story_id": "STORY-002",
   "test_runner": "pytest",
   "test_files": [
-    "tests/conftest.py",
-    "tests/test_story_001_register.py",
-    "tests/test_story_001_confirm_email.py"
+    "tests/test_story_002_login.py",
+    "tests/test_story_002_refresh.py"
   ],
-  "total_tests": 17,
-  "passed": 17,
+  "total_tests": 15,
+  "passed": 15,
   "failed": 0,
   "skipped": 0,
   "coverage": {
-    "overall": 75,
+    "overall_auth_module": 70,
     "src/modules/auth/models.py": 100,
     "src/modules/auth/schemas.py": 100,
-    "src/modules/auth/router.py": 77,
-    "src/modules/auth/service.py": 55,
-    "src/database/config.py": 100,
-    "src/database/base.py": 56,
-    "note": "service.py and router.py coverage numbers are lower than actual due to async ASGI transport measurement artifact - all code paths are exercised as evidenced by passing tests"
+    "src/modules/auth/router.py": 73,
+    "src/modules/auth/service.py": 53,
+    "note": "service.py/router.py missing lines are STORY-001 code (register_user, confirm_email) — intentionally out of scope for STORY-002 tests"
   },
   "scenario_id_mapping": {
-    "SC-001": "test_sc_001_register_valid_user_returns_201",
-    "SC-002": "test_sc_002_register_invalid_email_returns_422",
-    "SC-003": "test_sc_003_register_duplicate_email_returns_409",
-    "SC-004": "test_sc_004_register_returns_user_details"
+    "SC-005": "test_sc_005_login_valid_credentials_returns_200",
+    "SC-006": "test_sc_006_login_invalid_password_returns_401",
+    "SC-007": "test_sc_007_login_returns_jwt_token_structure"
   },
   "acceptance_criteria_coverage": {
-    "AC-register-valid-user": "test_sc_001, test_sc_004",
-    "AC-email-confirmation": "test_confirm_email_activates_account",
-    "AC-password-hashed": "test_register_password_not_in_response",
-    "AC-validation": "test_sc_002, test_register_missing_field_returns_422, test_register_short_password_returns_422, test_register_short_username_returns_422",
-    "AC-duplicate-prevention": "test_sc_003, test_register_duplicate_username_returns_409"
+    "AC-valid-credentials-return-jwt": "test_sc_005, test_sc_007",
+    "AC-invalid-credentials-return-error": "test_sc_006, test_login_nonexistent_email_returns_401",
+    "AC-unconfirmed-email-rejected": "test_login_unconfirmed_email_returns_401",
+    "AC-refresh-token-rotation": "test_refresh_valid_token_returns_200, test_refresh_token_rotation_revokes_old_token, test_refresh_chained_rotation_works",
+    "AC-last-login-updated": "test_login_updates_last_login_at",
+    "AC-validation-errors": "test_login_missing_email_returns_422, test_login_missing_password_returns_422, test_login_invalid_email_format_returns_422, test_refresh_missing_token_returns_422",
+    "AC-expired-refresh-rejected": "test_refresh_expired_token_returns_401",
+    "AC-invalid-refresh-rejected": "test_refresh_invalid_token_returns_401"
   },
-  "source_code_issues": [
-    "SQLite timezone compatibility: service.py compares timezone-aware datetime.now(timezone.utc) with naive datetimes from DB. Works on PostgreSQL (target) but fails on SQLite. Tests work around this with SQLAlchemy load event listeners."
-  ]
+  "source_code_issues": [],
+  "missing_implementations": []
 }
