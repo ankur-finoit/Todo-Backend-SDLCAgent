@@ -17,6 +17,12 @@ from src.modules.auth.models import (
     User,
 )
 from src.modules.auth.schemas import UserRegisterRequest, UserResponse
+from src.modules.auth.service_errors import (
+    AuthServiceError,
+    DuplicateEmailError,
+    DuplicateUsernameError,
+    InvalidTokenError,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -24,43 +30,6 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # --- Constants ---
 CONFIRMATION_TOKEN_LENGTH = 64
-
-
-class AuthServiceError(Exception):
-    """Base error for auth service."""
-
-    def __init__(self, message: str, code: str, status_code: int = 400):
-        self.message = message
-        self.code = code
-        self.status_code = status_code
-        super().__init__(message)
-
-
-class DuplicateEmailError(AuthServiceError):
-    def __init__(self) -> None:
-        super().__init__(
-            message="A user with this email already exists",
-            code="DUPLICATE_EMAIL",
-            status_code=409,
-        )
-
-
-class DuplicateUsernameError(AuthServiceError):
-    def __init__(self) -> None:
-        super().__init__(
-            message="A user with this username already exists",
-            code="DUPLICATE_USERNAME",
-            status_code=409,
-        )
-
-
-class InvalidTokenError(AuthServiceError):
-    def __init__(self, reason: str = "Invalid or expired confirmation token") -> None:
-        super().__init__(
-            message=reason,
-            code="INVALID_TOKEN",
-            status_code=400,
-        )
 
 
 def _hash_password(password: str) -> str:
