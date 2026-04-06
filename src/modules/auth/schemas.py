@@ -1,4 +1,4 @@
-"""Request/response schemas for auth endpoints."""  # REQ-001
+"""Request/response schemas for auth endpoints."""  # REQ-001, REQ-002
 
 from datetime import datetime
 
@@ -20,6 +20,17 @@ class EmailConfirmRequest(BaseModel):
     token: str
 
 
+class UserLoginRequest(BaseModel):
+    """POST /auth/login request body — contracts.md: UserLoginRequest."""  # REQ-002
+    email: EmailStr
+    password: str
+
+
+class RefreshTokenRequest(BaseModel):
+    """POST /auth/refresh request body."""  # REQ-002
+    refresh_token: str
+
+
 # --- Response Schemas ---
 
 class UserResponse(BaseModel):
@@ -39,3 +50,11 @@ class UserResponse(BaseModel):
 class MessageResponse(BaseModel):
     """Generic message response."""
     message: str
+
+
+class AuthTokenResponse(BaseModel):
+    """POST /auth/login response — contracts.md: AuthTokenResponse."""  # REQ-002
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+    expires_in: int
