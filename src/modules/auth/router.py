@@ -16,6 +16,8 @@ from src.modules.auth.service import (
     register_user,
 )
 
+__all__ = ["router", "register_user_endpoint", "confirm_email_endpoint", "_error_body"]
+
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 

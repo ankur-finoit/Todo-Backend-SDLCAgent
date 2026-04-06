@@ -5,6 +5,8 @@ from sqlalchemy.orm import DeclarativeBase
 
 from src.database.config import settings
 
+__all__ = ["Base", "get_db", "engine", "async_session_factory"]
+
 engine = create_async_engine(settings.DATABASE_URL, echo=settings.DEBUG)
 
 async_session_factory = async_sessionmaker(
