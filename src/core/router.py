@@ -20,6 +20,8 @@ from src.core.service import (
 )
 from src.database.base import get_db
 
+__all__ = ["router"]
+
 router = APIRouter(prefix="/tasks", tags=["tasks"])
 
 
