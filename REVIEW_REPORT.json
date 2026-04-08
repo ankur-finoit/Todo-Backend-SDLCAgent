@@ -1,0 +1,92 @@
+{
+  "verdict": "request_changes",
+  "blocker_count": 1,
+  "story_scope": "STORY-002: User login and token refresh",
+  "files_reviewed": [
+    "src/modules/auth/models.py",
+    "src/modules/auth/schemas.py",
+    "src/modules/auth/service.py",
+    "src/modules/auth/router.py",
+    "tests/test_story_002_login.py",
+    "tests/test_story_002_refresh.py",
+    "TEST_BUNDLE.json"
+  ],
+  "findings": [
+    {
+      "id": "SCOPE_001",
+      "severity": "critical",
+      "file_path": "src/modules/auth/router.py",
+      "line_number": 64,
+      "description": "POST /auth/refresh endpoint is implemented but not included in the API contracts. This violates contract compliance - only POST /auth/login is specified in contracts.md.",
+      "category": "contract_violation",
+      "recommendation": "Either remove the /auth/refresh endpoint or update contracts.md to include the RefreshTokenRequest and response schemas. The story plan allows this endpoint but contracts.md omits it."
+    },
+    {
+      "id": "STRUCT_001",
+      "severity": "structural",
+      "file_path": "src/modules/auth/service.py",
+      "line_number": 134,
+      "description": "_create_refresh_token function reuses CONFIRMATION_TOKEN_LENGTH constant (64) for refresh tokens. This creates semantic confusion as the constant name implies email confirmation.",
+      "category": "naming_confusion",
+      "recommendation": "Create a separate REFRESH_TOKEN_LENGTH constant or rename CONFIRMATION_TOKEN_LENGTH to SECURE_TOKEN_LENGTH for shared usage."
+    },
+    {
+      "id": "STRUCT_002",
+      "severity": "structural",
+      "file_path": "src/modules/auth/service.py",
+      "line_number": 218,
+      "description": "Timing attack vulnerability: password verification failure and non-existent user take different execution paths, potentially revealing whether email exists.",
+      "category": "security_timing",
+      "recommendation": "Always perform password hashing even for non-existent users to normalize response times: hash a dummy password when user is None before raising InvalidCredentialsError."
+    },
+    {
+      "id": "QUAL_001",
+      "severity": "minor",
+      "file_path": "src/modules/auth/service.py",
+      "line_number": 129,
+      "description": "_send_confirmation_email function is a placeholder that only logs instead of actually sending emails.",
+      "category": "implementation_gap",
+      "recommendation": "Document that this is intentionally stubbed for this story, or implement actual email sending."
+    }
+  ],
+  "contract_compliance": {
+    "POST /auth/login": {
+      "implemented": true,
+      "request_schema_matches": true,
+      "response_schema_matches": true,
+      "status_codes_correct": true
+    },
+    "POST /auth/refresh": {
+      "implemented": true,
+      "request_schema_matches": "NOT_IN_CONTRACTS",
+      "response_schema_matches": "NOT_IN_CONTRACTS",
+      "status_codes_correct": true,
+      "note": "Endpoint exists but not specified in contracts.md"
+    }
+  },
+  "test_coverage": {
+    "scenario_mapping_complete": true,
+    "scenario_ids_preserved": true,
+    "acceptance_criteria_covered": true,
+    "test_intent_matches_contracts": true,
+    "overall_coverage": "70%",
+    "note": "Service.py coverage at 53% expected due to STORY-001 code being out of scope"
+  },
+  "security_analysis": {
+    "sql_injection": "PASS - Using SQLAlchemy ORM",
+    "hardcoded_secrets": "PASS - No secrets in source",
+    "input_validation": "PASS - Pydantic schemas on all endpoints",
+    "error_handling": "PASS - Custom exceptions with proper HTTP codes",
+    "timing_attacks": "WARNING - See STRUCT_002 finding",
+    "jwt_security": "PASS - Proper JWT implementation with expiration"
+  },
+  "scope_violations": [],
+  "recommendations": [
+    "Resolve the contract compliance issue for POST /auth/refresh endpoint",
+    "Fix the timing attack vulnerability in login_user function",
+    "Clarify naming of token length constants to avoid semantic confusion",
+    "Consider adding rate limiting to auth endpoints in future stories",
+    "Document the email sending placeholder implementation",
+    "Add integration tests for token expiration edge cases"
+  ]
+}
