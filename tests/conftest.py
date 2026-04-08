@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from src.database.base import Base, get_db
 from src.modules.auth.models import EmailConfirmationToken, RefreshToken, User
+from src.core.models import Task, RecurringTask
 from src.main import app
 
 # Use in-memory SQLite for test isolation
@@ -38,6 +39,8 @@ def _fixup_datetimes_on_load(target, _context):
 event.listen(User, "load", _fixup_datetimes_on_load)
 event.listen(EmailConfirmationToken, "load", _fixup_datetimes_on_load)
 event.listen(RefreshToken, "load", _fixup_datetimes_on_load)
+event.listen(Task, "load", _fixup_datetimes_on_load)
+event.listen(RecurringTask, "load", _fixup_datetimes_on_load)
 
 
 @pytest.fixture(scope="session")
