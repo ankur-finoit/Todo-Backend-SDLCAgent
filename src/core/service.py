@@ -65,7 +65,9 @@ def _parse_iso_date(value: str, field_name: str) -> datetime:
             dt = dt.replace(tzinfo=timezone.utc)
         return dt
     except (ValueError, TypeError) as exc:
-        raise ValidationError(f"Invalid date format for {field_name}: {value}") from exc
+        raise ValidationError(
+            f"Invalid date format for {field_name}: {value}"
+        ) from exc
 
 
 def _add_months(dt: datetime, months: int) -> datetime:
@@ -111,7 +113,9 @@ def _build_task_response(
         tag_ids=[],
         user_id=str(task.user_id),
         is_recurring=is_recurring,
-        recurrence_pattern=recurring.recurrence_pattern if recurring else None,
+        recurrence_pattern=(
+            recurring.recurrence_pattern if recurring else None
+        ),
         recurrence_interval=(
             recurring.recurrence_config.get("interval", 1)
             if recurring and recurring.recurrence_config
@@ -126,7 +130,8 @@ def _validate_recurring_request(payload: RecurringTaskRequest) -> None:
     """Validate recurring task request fields."""  # REQ-045
     if payload.priority not in VALID_PRIORITIES:
         raise ValidationError(
-            f"Invalid priority '{payload.priority}'. Must be one of: {', '.join(sorted(VALID_PRIORITIES))}"
+            f"Invalid priority '{payload.priority}'. "
+            f"Must be one of: {', '.join(sorted(VALID_PRIORITIES))}"
         )
     if payload.recurrence_pattern not in VALID_RECURRENCE_PATTERNS:
         raise ValidationError(
@@ -157,7 +162,9 @@ async def create_recurring_task(
     if end_date and end_date <= start_date:
         raise ValidationError("end_date must be after start_date")
 
-    category_id = uuid.UUID(payload.category_id) if payload.category_id else None
+    category_id = (
+        uuid.UUID(payload.category_id) if payload.category_id else None
+    )
 
     # Create the recurring task pattern  # REQ-045
     recurring = RecurringTask(
@@ -220,8 +227,10 @@ async def update_recurrence(
     if payload.recurrence_pattern is not None:
         if payload.recurrence_pattern not in VALID_RECURRENCE_PATTERNS:
             raise ValidationError(
-                f"Invalid recurrence pattern '{payload.recurrence_pattern}'. "
-                f"Must be one of: {', '.join(sorted(VALID_RECURRENCE_PATTERNS))}"
+                f"Invalid recurrence pattern "
+                f"'{payload.recurrence_pattern}'. "
+                f"Must be one of: "
+                f"{', '.join(sorted(VALID_RECURRENCE_PATTERNS))}"
             )
         recurring.recurrence_pattern = payload.recurrence_pattern
 
@@ -231,7 +240,9 @@ async def update_recurrence(
     recurring.recurrence_config = config
 
     if payload.start_date is not None:
-        recurring.start_date = _parse_iso_date(payload.start_date, "start_date")
+        recurring.start_date = _parse_iso_date(
+            payload.start_date, "start_date"
+        )
 
     if payload.end_date is not None:
         recurring.end_date = _parse_iso_date(payload.end_date, "end_date")
@@ -274,7 +285,9 @@ async def _get_recurring_task_for_user(
     if recurring is None:
         raise NotFoundError("Recurring task not found")
     if recurring.user_id != user_id:
-        raise ForbiddenError("You do not have access to this recurring task")
+        raise ForbiddenError(
+            "You do not have access to this recurring task"
+        )
     if not recurring.is_active:
         raise ValidationError("Recurrence is already stopped")
     return recurring
@@ -297,5 +310,7 @@ async def _get_latest_task(
     )
     task = result.scalar_one_or_none()
     if task is None:
-        raise NotFoundError("No task instance found for this recurring pattern")
+        raise NotFoundError(
+            "No task instance found for this recurring pattern"
+        )
     return task

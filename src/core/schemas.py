@@ -1,6 +1,5 @@
 """Request/response schemas for task endpoints."""  # REQ-044, REQ-045, REQ-046
 
-from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel, Field

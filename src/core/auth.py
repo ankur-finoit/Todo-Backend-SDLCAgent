@@ -28,17 +28,32 @@ async def get_current_user(
         if token_type != TOKEN_TYPE_ACCESS:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail={"error": {"code": "INVALID_TOKEN", "message": "Invalid token type"}},
+                detail={
+                    "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "Invalid token type",
+                    }
+                },
             )
         user_id_str: str | None = payload.get("sub")
         if user_id_str is None:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail={"error": {"code": "INVALID_TOKEN", "message": "Token missing subject"}},
+                detail={
+                    "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "Token missing subject",
+                    }
+                },
             )
         return uuid.UUID(user_id_str)
     except JWTError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"error": {"code": "INVALID_TOKEN", "message": "Could not validate credentials"}},
+            detail={
+                "error": {
+                    "code": "INVALID_TOKEN",
+                    "message": "Could not validate credentials",
+                }
+            },
         )
