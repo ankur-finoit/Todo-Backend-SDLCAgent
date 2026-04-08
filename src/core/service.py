@@ -1,8 +1,8 @@
 """Task service — recurring task creation, update, and stop."""  # REQ-044, REQ-045, REQ-046, REQ-047
 
+import calendar
 import uuid
-from datetime import datetime, timezone
-from dateutil.relativedelta import relativedelta
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -68,6 +68,15 @@ def _parse_iso_date(value: str, field_name: str) -> datetime:
         raise ValidationError(f"Invalid date format for {field_name}: {value}") from exc
 
 
+def _add_months(dt: datetime, months: int) -> datetime:
+    """Add calendar months to a datetime (stdlib only)."""
+    month = dt.month - 1 + months
+    year = dt.year + month // 12
+    month = month % 12 + 1
+    day = min(dt.day, calendar.monthrange(year, month)[1])
+    return dt.replace(year=year, month=month, day=day)
+
+
 def _compute_due_date(
     start_date: datetime,
     pattern: str,
@@ -75,13 +84,13 @@ def _compute_due_date(
 ) -> datetime:
     """Compute the first task due date from recurrence settings."""  # REQ-045
     if pattern == "daily":
-        return start_date + relativedelta(days=interval)
+        return start_date + timedelta(days=interval)
     if pattern == "weekly":
-        return start_date + relativedelta(weeks=interval)
+        return start_date + timedelta(weeks=interval)
     if pattern == "monthly":
-        return start_date + relativedelta(months=interval)
+        return _add_months(start_date, interval)
     if pattern == "yearly":
-        return start_date + relativedelta(years=interval)
+        return _add_months(start_date, interval * 12)
     return start_date  # fallback
 
 

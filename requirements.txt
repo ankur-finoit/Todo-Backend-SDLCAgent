@@ -10,4 +10,3 @@ bcrypt>=3.2.0,<4.0.0
 python-jose[cryptography]>=3.3.0,<4.0.0
 alembic>=1.13.0,<2.0.0
 email-validator>=2.0.0,<3.0.0
-python-dateutil>=2.8.0,<3.0.0
